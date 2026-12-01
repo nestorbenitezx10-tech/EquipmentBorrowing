@@ -54,7 +54,18 @@ public sealed class Lab6ApiFixture : IDisposable
                 services.AddSingleton<TimeProvider>(new FixedTimeProvider(TestDate));
             });
         });
-        Client = _factory.CreateClient();
+        var originalConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__CampusDb");
+        try
+        {
+            // Minimal hosting executes Program before WebApplicationFactory's configuration callback.
+            // Supply the isolated test connection before CreateClient starts that entry point.
+            Environment.SetEnvironmentVariable("ConnectionStrings__CampusDb", _connection.ConnectionString);
+            Client = _factory.CreateClient();
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("ConnectionStrings__CampusDb", originalConnectionString);
+        }
     }
 
     public async Task ResetSeededAsync()
