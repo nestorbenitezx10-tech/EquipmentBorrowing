@@ -15,6 +15,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
     throw new InvalidOperationException("Configure ConnectionStrings:CampusDb before starting the API.");
 
 builder.Services.AddDbContext<EquipmentBorrowingDbContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IStudentRepository, EfStudentRepository>();
 builder.Services.AddScoped<IEquipmentRepository, EfEquipmentRepository>();
 builder.Services.AddScoped<IBorrowingRepository, EfBorrowingRepository>();
@@ -142,18 +143,18 @@ app.MapPut("/api/v1/equipment/{id}", async (string id, EquipmentInput input, Equ
     if (!result.IsSuccess) return FromOperation(result);
     return (await service.GetEquipmentByIdAsync(id, ct)) is { } equipment ? Results.Ok(ToEquipment(equipment)) : Results.NotFound();
 });
-app.MapPost("/api/v1/borrowings", async (CheckoutInput input, BorrowEquipmentService service, IBorrowingRepository repo, CancellationToken ct) =>
+app.MapPost("/api/v1/borrowings", async (CheckoutInput input, BorrowEquipmentService service, IBorrowingRepository repo, TimeProvider clock, CancellationToken ct) =>
 {
-    var today = DateOnly.FromDateTime(DateTime.Today);
+    var today = DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
     if (input.ExpectedReturnDate <= today) return BadRequest("invalid_date", "Expected return date must be after today.");
     var result = await service.RequestCheckoutAsync(input.StudentId, [input.EquipmentId], today, input.ExpectedReturnDate, ct);
     if (!result.IsSuccess) return FromOperation(result);
     var borrowing = (await repo.GetActiveAsync(ct)).Single(x => x.StudentId == input.StudentId && x.EquipmentId == input.EquipmentId);
     return Results.Created($"/api/v1/borrowings/{borrowing.Id}", ToBorrowing(borrowing));
 });
-app.MapPost("/api/v1/checkout-requests", async (MultiCheckoutInput input, BorrowEquipmentService service, IBorrowingRepository repo, CancellationToken ct) =>
+app.MapPost("/api/v1/checkout-requests", async (MultiCheckoutInput input, BorrowEquipmentService service, IBorrowingRepository repo, TimeProvider clock, CancellationToken ct) =>
 {
-    var today = DateOnly.FromDateTime(DateTime.Today);
+    var today = DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
     if (input.EquipmentIds is null || input.EquipmentIds.Count < 2 || input.EquipmentIds.Distinct(StringComparer.Ordinal).Count() != input.EquipmentIds.Count)
         return BadRequest("invalid_items", "Choose at least two different equipment items.");
     if (input.ExpectedReturnDate <= today) return BadRequest("invalid_date", "Expected return date must be after today.");
@@ -248,3 +249,5 @@ record EquipmentResponse(string Id, string EquipmentCode, string Name, string? D
 record BorrowingResponse(string Id, string StudentId, string EquipmentId, DateOnly BorrowedDate,
     DateOnly ExpectedReturnDate, DateOnly? ReturnedDate, string Status, string? StudentNumber,
     string? StudentName, string? EquipmentCode, string? EquipmentName);
+
+public partial class Program { }

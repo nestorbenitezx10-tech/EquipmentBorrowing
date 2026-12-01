@@ -46,6 +46,16 @@ Lab 5 extends the Lab 4 workflows through an API boundary. The API and desktop c
 - [Lab 5 acceptance record](docs/lab5-acceptance-record.md)
 - [Lab 5 screenshots](docs/screenshots/lab5/)
 
+### Laboratory Activity 6 — API verification and desktop integration
+
+Added a repeatable xUnit integration suite for the Lab 5 API. The cases exercise the real ASP.NET Core HTTP pipeline against a dedicated local PostgreSQL database, including isolated fixtures, controlled dates, database constraint failures, and a persisted-state check after restarting the API process. The suite also covers desktop HTTP-client error handling. The run guide and current evidence status are in the [Lab 6 verification report](docs/lab6-verification-report.md).
+
+The Lab 6 tests require a separate PostgreSQL database named `campus_equipment_lab6_test`. They refuse non-local hosts and any other database name. They never use the Lab 5 database. Create the empty database, set `LAB6_TEST_CONNECTION_STRING` for your local machine, then run `scripts/run-lab6-tests.ps1`. The database is reset by the cases, so keep it dedicated to Lab 6 tests.
+
+- [Lab 6 verification report](docs/lab6-verification-report.md)
+- [Lab 6 test cases](EquipmentBorrowing/tests/EquipmentBorrowing.Tests/Lab6ApiIntegrationTests.cs)
+- [Lab 6 test runner](scripts/run-lab6-tests.ps1)
+
 ## Current architecture
 
 ```text
