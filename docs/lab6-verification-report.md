@@ -15,7 +15,7 @@ The suite has 22 automated objectives and two manual desktop checks. `D` is fixe
 | TC6-U03 | `U03_Single_checkout_returns_location_and_persists_matching_state` | HTTP 201 and Location, IDs, dates, status, persistence | Passed in the user's local PostgreSQL run; 1 passed, 0 failed, 0 skipped |
 | TC6-U04 | `U04_Active_list_contains_related_active_records_and_excludes_returned` | Active list excludes returned records and includes related names | Passed in the user's local PostgreSQL run; 1 passed, 0 failed, 0 skipped |
 | TC6-U05 | `U05_Return_retains_identity_sets_date_and_rejects_repeat` | Return identity/date/state and repeat-return conflict | Passed in the user's local PostgreSQL run; 1 passed, 0 failed, 0 skipped |
-| TC6-U06 | `U06_Multi_item_checkout_creates_both_records_and_updates_both_items` | Atomic successful multi-item checkout and persisted availability | Implemented; not run against PostgreSQL |
+| TC6-U06 | `U06_Multi_item_checkout_creates_both_records_and_updates_both_items` | Atomic successful multi-item checkout and persisted availability | First run returned 409 because multi-item checkout used the system date instead of the test clock. Clock handling fixed; PostgreSQL rerun pending. |
 | TC6-U07 | `U07_Student_history_is_scoped_and_distinguishes_empty_from_missing` | Student history, empty history, and missing student | Implemented; not run against PostgreSQL |
 | TC6-U08 | `U08_Equipment_history_is_scoped_and_distinguishes_empty_from_missing` | Equipment history, empty history, and missing equipment | Implemented; not run against PostgreSQL |
 | TC6-U09 | `U09_Search_filters_combined_criteria_and_stable_ordering_work` | Combined search/status filter and sort order | Implemented; not run against PostgreSQL |
@@ -72,5 +72,6 @@ The API applies its schema during test-host startup. The runner and fixture both
 - The user's first U03 run returned HTTP 201 and completed checkout, then exposed an assertion issue with the test server's relative `Location` value. After the assertion fix, U03 passed; screenshot evidence: [TC6-U03](screenshots/lab6/TC6-U03.png).
 - The user ran `U04_Active_list_contains_related_active_records_and_excludes_returned`; the supplied test summary reports 1 passed, 0 failed, 0 skipped. Screenshot evidence: [TC6-U04](screenshots/lab6/TC6-U04.png).
 - The user ran `U05_Return_retains_identity_sets_date_and_rejects_repeat`; the supplied test summary reports 1 passed, 0 failed, 0 skipped. Screenshot evidence: [TC6-U05](screenshots/lab6/TC6-U05.png).
-- PostgreSQL was unavailable in this workspace at execution time. The 17 other database cases and both manual desktop checks remain pending.
+- The user's first U06 run returned 409 because `RequestMultiBorrowingAsync` compared the fixed test return date with the system date. Multi-item checkout now uses the injected clock used by the API tests; PostgreSQL rerun is pending.
+- PostgreSQL was unavailable in this workspace at execution time. The U06 rerun, 16 other database cases, and both manual desktop checks remain pending.
 

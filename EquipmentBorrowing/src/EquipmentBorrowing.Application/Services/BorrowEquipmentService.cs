@@ -8,15 +8,18 @@ public class BorrowEquipmentService
     private readonly IStudentRepository _studentRepository;
     private readonly IEquipmentRepository _equipmentRepository;
     private readonly IBorrowingRepository _borrowingRepository;
+    private readonly TimeProvider _clock;
 
     public BorrowEquipmentService(
         IStudentRepository studentRepository,
         IEquipmentRepository equipmentRepository,
-        IBorrowingRepository borrowingRepository)
+        IBorrowingRepository borrowingRepository,
+        TimeProvider? clock = null)
     {
         _studentRepository = studentRepository;
         _borrowingRepository = borrowingRepository;
         _equipmentRepository = equipmentRepository;
+        _clock = clock ?? TimeProvider.System;
     }
 
     public async Task<Borrowing> RequestBorrowingAsync(
@@ -74,7 +77,7 @@ public class BorrowEquipmentService
         if (equipmentIds.Distinct(StringComparer.Ordinal).Count() != equipmentIds.Count)
             return new(OpOutcome.Rejected, "Duplicate equipment items are not allowed.");
 
-        var checkoutDate = DateOnly.FromDateTime(DateTime.Today);
+        var checkoutDate = DateOnly.FromDateTime(_clock.GetLocalNow().DateTime);
         if (expectedReturnDate <= checkoutDate)
             return new(OpOutcome.Rejected, "Expected return date must be after checkout.");
 
