@@ -72,7 +72,7 @@ public sealed class Lab6ApiIntegrationTests(Lab6ApiFixture fixture) : IClassFixt
         using var json = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
         var id = json.RootElement.GetProperty("id").GetString()!;
         Assert.StartsWith("/api/v1/borrowings/", response.Headers.Location!.OriginalString, StringComparison.Ordinal);
-        Assert.Equal(id, response.Headers.Location!.Segments[^1].TrimEnd('/'));
+        Assert.Equal($"/api/v1/borrowings/{id}", response.Headers.Location!.OriginalString);
         Assert.Equal("ST-400", json.RootElement.GetProperty("studentId").GetString());
         Assert.Equal("EQ-002", json.RootElement.GetProperty("equipmentId").GetString());
         Assert.Equal(D, DateOnly.FromDateTime(json.RootElement.GetProperty("borrowedDate").GetDateTime()));
