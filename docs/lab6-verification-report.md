@@ -67,5 +67,6 @@ The API applies its schema during test-host startup. The runner and fixture both
 - `dotnet build EquipmentBorrowing/tests/EquipmentBorrowing.Tests/EquipmentBorrowing.Tests.csproj --no-restore --verbosity minimal -m:1` — passed, 0 warnings and 0 errors.
 - `dotnet test EquipmentBorrowing/tests/EquipmentBorrowing.Tests/EquipmentBorrowing.Tests.csproj --no-build --no-restore --verbosity normal -m:1` — passed 3 existing tests; the 22 Lab 6 PostgreSQL cases were skipped because `LAB6_TEST_CONNECTION_STRING` was not configured. This is not a PostgreSQL integration pass.
 - The user later ran only `U01_Catalog_returns_seeded_items_and_empty_results` with the Lab 6 PostgreSQL connection configured; the supplied test summary reports 1 passed, 0 failed, 0 skipped. The actual terminal screenshot has not yet been added to the repository.
+- Screenshot evidence for the passing U01 run: [TC6-U01](screenshots/lab6/TC6-U01.png).
 - PostgreSQL was unavailable in this workspace at execution time. The other 21 database cases and both manual desktop checks remain pending.
 
