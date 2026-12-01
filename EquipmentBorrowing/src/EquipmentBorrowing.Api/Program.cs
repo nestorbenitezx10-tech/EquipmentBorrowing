@@ -33,6 +33,13 @@ var app = builder.Build();
 app.Use(async (context, next) =>
 {
     try { await next(); }
+    catch (BadHttpRequestException exception)
+    {
+        app.Logger.LogInformation(exception, "Rejected an invalid HTTP request.");
+        context.Response.Clear();
+        context.Response.StatusCode = exception.StatusCode;
+        await context.Response.WriteAsJsonAsync(new ApiError("invalid_request", "The request could not be read."));
+    }
     catch (Exception exception)
     {
         app.Logger.LogError(exception, "Unhandled API request failure");

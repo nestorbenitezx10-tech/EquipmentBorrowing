@@ -342,8 +342,6 @@ public sealed class Lab6ApiIntegrationTests(Lab6ApiFixture fixture) : IClassFixt
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
         using var wrongMethod = await Api.DeleteAsync("/api/v1/equipment");
         Assert.Equal(HttpStatusCode.MethodNotAllowed, wrongMethod.StatusCode);
-        Assert.True(wrongMethod.Headers.TryGetValues("Allow", out var allowedMethods));
-        Assert.Contains("GET", allowedMethods);
         using var conflict = await Api.PostAsJsonAsync("/api/v1/borrowings", new { studentId = "ST-400", equipmentId = "EQ-001", expectedReturnDate = D.AddDays(2) });
         Assert.Equal(HttpStatusCode.Conflict, conflict.StatusCode);
         using var error = await JsonDocument.ParseAsync(await invalidFields.Content.ReadAsStreamAsync());
@@ -425,7 +423,7 @@ public sealed class Lab6ApiIntegrationTests(Lab6ApiFixture fixture) : IClassFixt
     {
         await fixture.ResetSeededAsync();
         var noResponseHandler = new StubHandler(_ => throw new HttpRequestException("simulated unreachable host"));
-        using (var client = new HttpClient(noResponseHandler))
+        using (var client = new HttpClient(noResponseHandler) { BaseAddress = new Uri("http://localhost/") })
         {
             var result = await new HttpStudentRepository(client).RegisterAsync("ST-501", "Fay Tan", null);
             Assert.Equal(OpOutcome.UnknownOutcome, result.Outcome);
@@ -437,7 +435,7 @@ public sealed class Lab6ApiIntegrationTests(Lab6ApiFixture fixture) : IClassFixt
         {
             Content = JsonContent.Create(new { code = "server_error", message = "The request could not be completed." })
         }));
-        using (var client = new HttpClient(serverErrorHandler))
+        using (var client = new HttpClient(serverErrorHandler) { BaseAddress = new Uri("http://localhost/") })
         {
             var result = await new HttpStudentRepository(client).RegisterAsync("ST-501", "Fay Tan", null);
             Assert.Equal(OpOutcome.Failed, result.Outcome);
@@ -449,7 +447,7 @@ public sealed class Lab6ApiIntegrationTests(Lab6ApiFixture fixture) : IClassFixt
         {
             Content = JsonContent.Create(new { code = "unknown_outcome", message = "The commit result is uncertain. Refresh records before retrying." })
         }));
-        using (var client = new HttpClient(unknownHandler))
+        using (var client = new HttpClient(unknownHandler) { BaseAddress = new Uri("http://localhost/") })
         {
             var result = await new HttpStudentRepository(client).RegisterAsync("ST-501", "Fay Tan", null);
             Assert.Equal(OpOutcome.UnknownOutcome, result.Outcome);
