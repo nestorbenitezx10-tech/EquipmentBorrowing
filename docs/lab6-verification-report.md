@@ -10,7 +10,7 @@ The suite has 22 automated objectives and two manual desktop checks. `D` is fixe
 
 | Objective | Automated case | Coverage | Current result |
 | --- | --- | --- | --- |
-| TC6-U01 | `U01_Catalog_returns_seeded_items_and_empty_results` | Catalog contents, related state, and empty results | Implemented; not run against PostgreSQL |
+| TC6-U01 | `U01_Catalog_returns_seeded_items_and_empty_results` | Catalog contents, related state, and empty results | Passed in the user's local PostgreSQL run; 1 passed, 0 failed, 0 skipped |
 | TC6-U02 | `U02_Available_filter_includes_only_available_items_and_handles_empty_catalog` | Available filter, empty filtered catalog, no writes | Implemented; not run against PostgreSQL |
 | TC6-U03 | `U03_Single_checkout_returns_location_and_persists_matching_state` | HTTP 201 and Location, IDs, dates, status, persistence | Implemented; not run against PostgreSQL |
 | TC6-U04 | `U04_Active_list_contains_related_active_records_and_excludes_returned` | Active list excludes returned records and includes related names | Implemented; not run against PostgreSQL |
@@ -66,5 +66,6 @@ The API applies its schema during test-host startup. The runner and fixture both
 - `dotnet restore EquipmentBorrowing/tests/EquipmentBorrowing.Tests/EquipmentBorrowing.Tests.csproj` — passed.
 - `dotnet build EquipmentBorrowing/tests/EquipmentBorrowing.Tests/EquipmentBorrowing.Tests.csproj --no-restore --verbosity minimal -m:1` — passed, 0 warnings and 0 errors.
 - `dotnet test EquipmentBorrowing/tests/EquipmentBorrowing.Tests/EquipmentBorrowing.Tests.csproj --no-build --no-restore --verbosity normal -m:1` — passed 3 existing tests; the 22 Lab 6 PostgreSQL cases were skipped because `LAB6_TEST_CONNECTION_STRING` was not configured. This is not a PostgreSQL integration pass.
-- PostgreSQL was unavailable in this workspace at execution time, so the 22 database cases and both manual desktop checks remain pending.
+- The user later ran only `U01_Catalog_returns_seeded_items_and_empty_results` with the Lab 6 PostgreSQL connection configured; the supplied test summary reports 1 passed, 0 failed, 0 skipped. The actual terminal screenshot has not yet been added to the repository.
+- PostgreSQL was unavailable in this workspace at execution time. The other 21 database cases and both manual desktop checks remain pending.
 
